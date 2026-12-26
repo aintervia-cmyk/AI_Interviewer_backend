@@ -7,9 +7,7 @@ export const isolateTenant = async (
   res: Response,
   next: NextFunction,
 ) => {
-  // @ts-ignore
-  const userId = req.user.id;
-  // @ts-ignore
+  const userId = req.user!.id;
 const tenantId = req.headers["x-tenant-id"]?.toString();
   let tenant;
   if (!userId || !tenantId) {
@@ -45,11 +43,11 @@ const tenantId = req.headers["x-tenant-id"]?.toString();
       );
     }
 
-    (req as any).user.tenantId = tenantFound
+    req.user!.tenantId! = tenantFound
       ? JSON.parse(tenantFound).organizationId
       : tenant?.organizationId;
 
-    (req as any).user.role = tenantFound
+    req.user!.role! = tenantFound
       ? JSON.parse(tenantFound).role
       : tenant?.role;
       next();

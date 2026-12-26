@@ -9,8 +9,10 @@ import { or, and } from "@prisma/orm-postgres/orm-client";
 import { createMultipartUpload } from "../lib/s3.js";
 import { EvalutionCriteria, experienceLevelTypes, interviewTypes } from '../controllers/interview.controller.js'
 import { interviewRemainingTime } from "../lib/Time.js";
+import type * as types from "../types/interview.types.js";
 import { JsonValue } from "@prisma/orm-postgres/target/codec-types";
 import { randomUUID } from "node:crypto";
+
 export const createOrgInterviewSession = async (slug: string, recordingMode: string, mimeType: string, deviceType: string) => {
   const candidateInterview = await db.orm.public.Interview
     .where({ slug })
@@ -296,7 +298,7 @@ export const createUserInterviewSession = async (
 export const createOrgInterview = async (
   title: string,
   description: string,
-  skills: [],
+  skills: string[],
   userId: number,
   email: string,
   orgId: string,
@@ -437,7 +439,7 @@ export const createUserInterview = async (
   interviewType: interviewTypes,
   evalutionCriteria: EvalutionCriteria[],
   experienceLevel: experienceLevelTypes,
-  resumeFocus?: string[],
+  resumeFocus?: types.createUserInterviewSchema["resumeFocus"],
   resumeMode?: string
 ) => {
   const slug = randomBytes(16).toString("hex");
@@ -458,7 +460,7 @@ export const createUserInterview = async (
     interviewType,
     evalutionCriteria: evalutionCriteria as unknown as JsonValue,
     experienceLevel,
-    ...(resumeFocus != null && { resumeFocus }),
+    ...(resumeFocus != null && typeof resumeFocus != undefined && { resumeFocus }),
     ...(resumeMode != null && { resumeMode })
   });
 };
@@ -517,9 +519,9 @@ export const getUserInterviewDetails = async (
 
 export const createOrgCandidate = async (
   name: string,
-  location: string,
+  location: string | undefined,
   experience: string,
-  phone: string,
+  phone: string | undefined,
   currRole: string,
   slug: string,
   tenantId: string,

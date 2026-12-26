@@ -2,18 +2,11 @@ import { Router} from 'express';
 import { sessionContext } from '../middleware/session.middleware.js';
 import { authMiddlware } from '../middleware/auth.middleware.js';
 import multer from "multer";
-import { createUser, uploadUserResume,getUserResume,
-   getDashboardData, 
-   getUserOrganizations,
-   getUserDashOverview,
-   switchContext,
-    getUserInvitations,
-    getUserInvitation,
-    getUserNotifications,
-    readUserNotification,
-  getPublicReport} from '../controllers/user.controller.js';
+import * as userController from '../controllers/user.controller.js';
+import * as schemas from "../schemas/user.schema.js";
+import { validate } from '../middleware/validate.middleware.js';
 import { getQueryData } from '../controllers/org.controller.js';
-import { isolateTenant } from '../middleware/tenant.middleware.js';
+import {getQueryDataSchema} from '../schemas/org.schema.js';
 
 export const upload = multer({
   storage: multer.memoryStorage(),
@@ -24,45 +17,60 @@ export const upload = multer({
 
 export const userRouter = Router();
 
-userRouter.post("/auth/user/signup", createUser )
+userRouter.post("/auth/user/signup",
+   validate(schemas.createUserSchema),
+   userController.createUser );
 
-userRouter.get("/overview",authMiddlware,sessionContext, getDashboardData);
+userRouter.get("/overview",
+  authMiddlware,
+  sessionContext, 
+  validate(schemas.getDashboardDataSchema, "params"),
+  userController.getDashboardData);
 
 userRouter.post(
   "/user/resume/upload",
   authMiddlware,
   sessionContext,
   upload.single("file"),
-  uploadUserResume,
+  validate(schemas.uploadUserResumeSchema),
+  userController.uploadUserResume,
 );
 
 
-userRouter.get("/user/organizations",authMiddlware, getUserOrganizations)
+userRouter.get("/user/organizations",authMiddlware,
+   validate(schemas.getUserOrganizationsSchema, "params"),
+   userController.getUserOrganizations)
 
-userRouter.get("/user/resume",authMiddlware,sessionContext, getUserResume)
+userRouter.get("/user/resume",authMiddlware,sessionContext,
+   validate(schemas.getUserResumeSchema, "params"),
+   userController.getUserResume)
 
 userRouter.post(
   "/user/context/switch",
   authMiddlware,
-  switchContext
+  validate(schemas.switchContextSchema),
+  userController.switchContext
 );
 
 userRouter.get(
   "/user/dashboard/overview",
   authMiddlware,
   sessionContext,
-  getUserDashOverview,
+  validate(schemas.getUserDashOverviewSchema, "params"),
+  userController.getUserDashOverview,
 );
 
 userRouter.get(
   "/user/invitations",
   authMiddlware,
-  getUserInvitations,
+  validate(schemas.getUserInvitationsSchema, "params"),
+  userController.getUserInvitations,
 );
 
 userRouter.get("/user/search",
    authMiddlware,
   sessionContext,
+  validate(getQueryDataSchema, "params"),
   getQueryData
 )
 
@@ -71,33 +79,41 @@ userRouter.get(
   "/user/notifications",
   authMiddlware,
   sessionContext,
-  getUserNotifications,
+  validate(schemas.getUserNotificationsSchema, "params"),
+  userController.getUserNotifications,
 );
 
 userRouter.post(
   "/user/notification",
   authMiddlware,
   sessionContext,
-  readUserNotification
+  validate(schemas.readUserNotificationSchema),
+  userController.readUserNotification
 );
 
 userRouter.get(
   "/user/invitation/:token",
   authMiddlware,
-  getUserInvitation,
+  validate(schemas.getUserInvitationSchema, "params"),
+  userController.getUserInvitation,
 );
 
 
 userRouter.get(
   "/public/reports/:token",
-  getPublicReport,
+  validate(schemas.getPublicReportSchema, "params"),
+  userController.getPublicReport,
 );
 
 
 userRouter.get(
   "/public/interviewInfo/:token",
-  getPublicReport,
+  validate(schemas.getPublicReportSchema, "params"),
+  userController.getPublicReport
 );
+
+
+
 
 
 
